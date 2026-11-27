@@ -180,6 +180,8 @@
   .home2 .lbl{font-size:32px;color:var(--muted);margin:0}
   .home2 .icons .ic{width:48px;height:48px}
   .home2 .icons .ic svg{width:48px;height:48px}
+  .home2 .hl{position:relative}
+  .home2 .views{position:absolute;left:64px;bottom:26px;font-size:22px;color:var(--muted)}
   .home2 .playbtn{width:432px;justify-content:center;font-size:48px;margin:4px 0 0}
   .tools2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:432px}
   .tools2 .btn{justify-content:center}
@@ -848,6 +850,20 @@
     }
     return '<svg viewBox="0 0 44 44">'+d+'<circle cx="22" cy="22" r="19" fill="none" stroke="#111111" stroke-width="4"/></svg>';
   }
+  // 조회수: 브라우저 탭(세션)당 1회만 올리고, 실패하면 조용히 숨김(오프라인에서도 게임은 그대로)
+  var VIEWS_N=null;
+  function loadViews(){
+    var base='https://abacus.jasoncameron.dev/', ns='leafyellow42-possibilitygame52', seen=false;
+    try{ seen=sessionStorage.getItem('probGameViewed')==='1'; }catch(e){}
+    if (!window.fetch) return;
+    fetch(base+(seen?'get/':'hit/')+ns+'/home').then(function(r){ return r.ok?r.json():null; }).then(function(d){
+      if (!d || typeof d.value!=='number') return;
+      try{ sessionStorage.setItem('probGameViewed','1'); }catch(e){}
+      VIEWS_N=d.value;
+      var el=document.getElementById('views');
+      if (el){ el.textContent='조회수 '+VIEWS_N.toLocaleString('ko-KR'); el.hidden=false; }
+    }).catch(function(){});
+  }
   function renderHome(){
     st.screen='home';
     var presets=[5,10,20,30,40].map(function(v){ return '<button class="chip'+(v===st.N?' on':'')+'" data-act="preset" data-v="'+v+'">'+v+'</button>'; }).join('');
@@ -862,6 +878,7 @@
           '<span class="ic">'+disc(10,'#111111','#111111')+'</span>'+
           '<span class="ic card7">7</span>'+
         '</div>'+
+        '<div class="views hd" id="views"'+(VIEWS_N==null?' hidden':'')+'>조회수 '+(VIEWS_N==null?'':VIEWS_N.toLocaleString('ko-KR'))+'</div>'+
       '</div>'+
       '<div class="hr">'+
         '<div class="lbl hd">문제 수</div>'+
@@ -1197,6 +1214,7 @@
   window.addEventListener('resize', fit);
   fit();
   renderHome();
+  loadViews();
 })();
 </script>
 </body>
